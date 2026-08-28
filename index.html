@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Money Elite">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>Money Elite GOD</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">MONEY ELITE</div>
+      <h1 id="pageTitle">Horas Extra</h1>
+    </div>
+    <button id="privacyBtn" class="icon-btn" type="button" aria-label="Ocultar o mostrar cantidades">👁️</button>
+  </header>
+
+  <main>
+    <section id="view-overtime" class="view active">
+      <div class="hero-card overtime-hero">
+        <div class="hero-label">⏱️ Horas extra esta semana</div>
+        <div class="hours-entry">
+          <button class="step-btn" id="hoursMinus" type="button">−</button>
+          <input id="totalHours" inputmode="decimal" type="number" min="0" step="0.5" value="0" aria-label="Horas extra">
+          <button class="step-btn" id="hoursPlus" type="button">+</button>
+        </div>
+        <div class="quick-hours" id="quickHours"></div>
+        <div class="pay-spotlight">
+          <span>Sueldo estimado a cobrar</span>
+          <strong class="money private-money" id="netPay">$0.00</strong>
+          <small id="netDelta">Configura tus datos privados para calcular.</small>
+        </div>
+      </div>
+
+      <div class="metric-grid four">
+        <article class="metric-card"><span>Dobles</span><strong id="doubleHoursKpi">0.0 h</strong></article>
+        <article class="metric-card"><span>Triples</span><strong id="tripleHoursKpi">0.0 h</strong></article>
+        <article class="metric-card"><span>Bruto HE</span><strong class="money private-money" id="grossOT">$0.00</strong></article>
+        <article class="metric-card"><span>Al bolsillo</span><strong id="pocketPct">0%</strong></article>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Resumen técnico</h2><p>Solo lo esencial. El detalle completo vive en Ajustes.</p></div></div>
+        <div class="detail-list" id="overtimeSummary"></div>
+      </div>
+    </section>
+
+    <section id="view-expenses" class="view">
+      <div class="month-toolbar">
+        <button id="prevMonth" class="icon-btn" type="button">‹</button>
+        <div><span class="muted">Control del mes</span><strong id="monthLabel"></strong></div>
+        <button id="nextMonth" class="icon-btn" type="button">›</button>
+      </div>
+
+      <div class="metric-grid four expense-metrics">
+        <article class="metric-card"><span>Planeado</span><strong class="money private-money" id="plannedMonth">$0.00</strong><button class="mini-link" data-edit-total="planned" type="button">✏️ Ajustar</button></article>
+        <article class="metric-card"><span>Real pagado</span><strong class="money private-money" id="realMonth">$0.00</strong><button class="mini-link" data-edit-total="real" type="button">✏️ Ajustar</button></article>
+        <article class="metric-card"><span>Sueldos recibidos</span><strong class="money private-money" id="incomeMonth">$0.00</strong></article>
+        <article class="metric-card accent"><span>Balance actual</span><strong class="money private-money" id="balanceMonth">$0.00</strong></article>
+      </div>
+
+      <div class="actions-row">
+        <button id="addExpenseBtn" class="btn primary" type="button">＋ Nuevo gasto</button>
+        <button id="addSalaryBtn" class="btn secondary" type="button">💵 Capturar sueldo</button>
+      </div>
+
+      <div class="panel week-board-panel">
+        <div class="panel-head"><div><h2>Balance semanal</h2><p>El sueldo queda pendiente hasta que lo registres o escanees.</p></div></div>
+        <div id="weeklyBoard" class="weekly-board"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Gastos del mes</h2><p>Primero registra el aproximado; después agrega el gasto real al mismo concepto.</p></div><span id="expenseCount" class="badge">0</span></div>
+        <div id="expenseList" class="expense-list"></div>
+        <div id="expenseEmpty" class="empty-state">Todavía no hay gastos. Pulsa <b>Nuevo gasto</b> para comenzar.</div>
+      </div>
+    </section>
+
+    <section id="view-debts" class="view">
+      <div class="metric-grid three">
+        <article class="metric-card"><span>Deuda original</span><strong class="money private-money" id="debtOriginal">$0.00</strong></article>
+        <article class="metric-card"><span>Total abonado</span><strong class="money private-money" id="debtPaid">$0.00</strong></article>
+        <article class="metric-card accent"><span>Falta por pagar</span><strong class="money private-money" id="debtRemaining">$0.00</strong></article>
+      </div>
+      <div class="actions-row"><button id="addDebtBtn" class="btn primary" type="button">＋ Nueva deuda</button></div>
+      <div id="debtList" class="stack-list"></div>
+      <div id="debtEmpty" class="empty-state">No tienes deudas registradas.</div>
+      <p class="privacy-note">Los abonos a deudas se mantienen separados de Gastos y no afectan su presupuesto ni balance.</p>
+    </section>
+
+    <section id="view-payroll" class="view">
+      <div class="scan-card">
+        <div class="scan-icon">▦</div>
+        <h2>Escáner de Nómina</h2>
+        <p>Escanea el QR de tu recibo. Si contiene un CFDI del SAT, Money Elite intentará detectar UUID y total.</p>
+        <video id="qrVideo" playsinline muted></video>
+        <div class="actions-row center">
+          <button id="startScanBtn" class="btn primary" type="button">📷 Abrir cámara</button>
+          <button id="stopScanBtn" class="btn secondary hidden" type="button">Detener</button>
+        </div>
+        <details class="manual-qr"><summary>¿No funciona la cámara? Pegar contenido QR</summary><textarea id="manualQr" rows="3" placeholder="Pega aquí el texto o URL del QR"></textarea><button id="parseManualQr" class="btn secondary full-btn" type="button">Analizar QR</button></details>
+        <div id="scanStatus" class="status-box">Listo para escanear.</div>
+      </div>
+
+      <div id="detectedPayroll" class="panel hidden">
+        <div class="panel-head"><div><h2>Nómina detectada</h2><p>Verifica los datos antes de guardar.</p></div></div>
+        <div class="form-grid">
+          <label>Monto / neto a guardar<input id="detectedAmount" type="number" min="0" step="0.01"></label>
+          <label>Semana<select id="detectedWeek"></select></label>
+          <label>Fecha<input id="detectedDate" type="date"></label>
+          <label>UUID / referencia<input id="detectedUuid" type="text"></label>
+          <label class="full-span">Nombre<input id="detectedName" type="text" value="Nómina"></label>
+        </div>
+        <div class="actions-row"><button id="savePayrollBtn" class="btn primary" type="button">Guardar nómina</button><button id="savePayrollIncomeBtn" class="btn success" type="button">Guardar + asignar sueldo</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Historial de nóminas</h2><p>Guardadas localmente en este dispositivo.</p></div></div>
+        <div id="payrollList" class="stack-list"></div>
+        <div id="payrollEmpty" class="empty-state">Aún no has guardado nóminas.</div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <div class="panel-head"><div><h2>🔐 Datos privados de nómina</h2><p>Se guardan en este dispositivo y no se escriben en GitHub.</p></div><button id="togglePrivateFields" class="btn tiny secondary" type="button">Mostrar</button></div>
+        <div class="form-grid" id="privateForm">
+          <label>Sueldo diario<input data-private id="dailySalary" type="password" inputmode="decimal"></label>
+          <label>Horas jornada<input data-private id="dayHours" type="password" inputmode="decimal"></label>
+          <label>Gravado base<input data-private id="baseTaxable" type="password" inputmode="decimal"></label>
+          <label>Percepciones base<input data-private id="basePerceptions" type="password" inputmode="decimal"></label>
+          <label>Neto base real<input data-private id="baseNet" type="password" inputmode="decimal"></label>
+          <label>ISR base<input data-private id="baseIsr" type="password" inputmode="decimal"></label>
+          <label>Otras deducciones<input data-private id="otherDeductions" type="password" inputmode="decimal"></label>
+          <label>UMA diaria 2026<input data-private id="uma" type="password" inputmode="decimal"></label>
+        </div>
+        <div class="actions-row"><button id="saveSettingsBtn" class="btn primary" type="button">Guardar en este dispositivo</button><button id="clearSettingsBtn" class="btn danger" type="button">Borrar datos privados</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Respaldo</h2><p>Exporta todos tus datos locales o restaura una copia.</p></div></div>
+        <div class="actions-row"><button id="exportBackupBtn" class="btn secondary" type="button">⬇️ Exportar respaldo</button><label class="btn secondary file-btn">⬆️ Importar respaldo<input id="importBackupInput" type="file" accept="application/json"></label></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>Privacidad</h2><p>Ocultar cantidades evita miradas casuales; no equivale a cifrado bancario.</p></div></div>
+        <label class="switch-row"><span>Ocultar cantidades al abrir</span><input id="privacyDefault" type="checkbox"></label>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-view="overtime" type="button"><span>⏱️</span><small>Extra</small></button>
+    <button class="nav-btn" data-view="expenses" type="button"><span>💰</span><small>Gastos</small></button>
+    <button class="nav-btn" data-view="debts" type="button"><span>💳</span><small>Deudas</small></button>
+    <button class="nav-btn" data-view="payroll" type="button"><span>📷</span><small>Nómina</small></button>
+    <button class="nav-btn" data-view="settings" type="button"><span>⚙️</span><small>Ajustes</small></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modalTitle">Editar</h2><button id="modalClose" class="icon-btn" type="button">✕</button></div>
+    <form id="modalForm"></form>
+  </div>
+</div>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
